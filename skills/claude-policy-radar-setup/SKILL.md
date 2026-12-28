@@ -91,12 +91,12 @@ Verify:
 
 The public release & Homebrew Tap repository is `https://github.com/jeffincn/claude-policy-radar-release` (contains ONLY the Cask formula, Release zip with bundled `sing-box` & MCP fallback, signing helper, and Skills — zero private source or credentials).
 
-1. **Tap and install**:
+1. **Tap and install** (Homebrew 7.x compatible — do **NOT** pass `--no-quarantine`, which was removed in Homebrew 7.x):
    ```bash
    brew tap jeffincn/claude-policy-radar https://github.com/jeffincn/claude-policy-radar-release.git
-   brew install --cask --no-quarantine jeffincn/claude-policy-radar/claude-policy-radar
+   brew install --cask jeffincn/claude-policy-radar/claude-policy-radar
    ```
-2. **Resolve Gatekeeper quarantine if needed** (if `--no-quarantine` was omitted on an unnotarized release):
+2. **Clear Gatekeeper quarantine attribute** (required after first install and after `brew upgrade` on unnotarized releases):
    ```bash
    xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
    ```

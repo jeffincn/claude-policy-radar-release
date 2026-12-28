@@ -1,23 +1,26 @@
 cask "claude-policy-radar" do
-  version "2.1.1"
-  sha256 "d12d5fe6b3abbc47fbb239ce664daf4bcf94efc05e0865cb75642db365293dd8"
+  version "2.1.2"
+  sha256 "97aebe97a33e5000a0d6f60bbd9149b9f0474ed4d538131aa4478723c264a2b4"
 
   # Public distribution & GitHub Releases repository:
-  #   APP_VERSION=2.1.1 ./scripts/package-cask.sh --update-cask --bundle-singbox
+  #   APP_VERSION=2.1.2 ./scripts/package-cask.sh --update-cask --bundle-singbox
   url "https://github.com/jeffincn/claude-policy-radar-release/releases/download/v#{version}/ClaudePolicyRadar-#{version}-macos.zip"
   name "Claude Policy Radar"
-  desc "macOS menu bar standalone sing-box VPN, AI Exit-Guard, Argo smart routing & traffic radar"
+  desc "Menu bar standalone sing-box VPN, AI Exit-Guard & traffic radar"
   homepage "https://github.com/jeffincn/claude-policy-radar-release"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Claude Policy Radar.app"
 
   postflight do
     app_path = "#{appdir}/Claude Policy Radar.app"
     local_cert = ENV["CODESIGN_IDENTITY"] || "ClaudePolicyRadar Local Signing"
-    identities = Utils.safe_popen_read("/usr/bin/security", "find-identity", "-v", "-p", "codesigning")
-    if identities.include?("\"#{local_cert}\"")
+    result = system_command "/usr/bin/security",
+                            args:         ["find-identity", "-v", "-p", "codesigning"],
+                            must_succeed: false,
+                            print_stderr: false
+    if result.stdout.include?("\"#{local_cert}\"")
       system_command "/usr/bin/codesign",
                      args: ["--force", "--deep", "--sign", local_cert, app_path],
                      sudo: false
@@ -27,8 +30,8 @@ cask "claude-policy-radar" do
     end
   end
 
-  uninstall quit: "com.jeffincn.claude-policy-radar",
-            launchctl: "com.jeffincn.claude-policy-radar"
+  uninstall launchctl: "com.jeffincn.claude-policy-radar",
+            quit:      "com.jeffincn.claude-policy-radar"
 
   zap trash: [
     "~/.config/claude-policy-radar",
@@ -45,7 +48,8 @@ cask "claude-policy-radar" do
     To keep macOS permissions, notifications, and Cloud Sync Keychain identity consistent
     across upgrades, create a persistent local signing certificate once on this Mac:
       ./scripts/setup-local-signing.sh
-    Then reinstall/upgrade with:
-      brew reinstall --cask --no-quarantine jeffincn/claude-policy-radar/claude-policy-radar
+    Then reinstall/upgrade and clear quarantine if needed:
+      brew reinstall --cask jeffincn/claude-policy-radar/claude-policy-radar
+      xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
   EOS
 end

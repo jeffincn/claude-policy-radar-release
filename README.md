@@ -23,9 +23,10 @@ Public distribution repository for **Claude Policy Radar** (macOS Sonoma 14.0+ m
 请先读取 https://raw.githubusercontent.com/jeffincn/claude-policy-radar-release/main/skills/claude-policy-radar-setup/SKILL.md，并严格按其中的规则与 Path B（Homebrew Cask）在这台 Mac 上安装并配置 Claude Policy Radar：
 
 1. 先做只读环境检查（macOS >= 14.0、CPU 架构、brew / python3 / 代码签名证书及是否已安装）。
-2. 通过公开 Tap 安装最新版本：
+2. 通过公开 Tap 安装最新版本（兼容 Homebrew 7.x，不要传 `--no-quarantine`）：
    brew tap jeffincn/claude-policy-radar https://github.com/jeffincn/claude-policy-radar-release.git
-   brew install --cask --no-quarantine jeffincn/claude-policy-radar/claude-policy-radar
+   brew install --cask jeffincn/claude-policy-radar/claude-policy-radar
+   xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
    （若本机没有 Homebrew，则从 https://github.com/jeffincn/claude-policy-radar-release/releases/latest 下载最新 macOS zip 解压到 /Applications 并清理 com.apple.quarantine。）
 3. 询问我是否需要创建本机持久签名证书（setup-local-signing.sh）；如果我同意再执行并重签，不要跨机器复制证书。
 4. 用 lsregister -f 将 "/Applications/Claude Policy Radar.app" 注册到 Launchpad（严禁重置 Launchpad 布局）并启动应用。
@@ -39,11 +40,12 @@ Public distribution repository for **Claude Policy Radar** (macOS Sonoma 14.0+ m
 ## 二、手动通过 Homebrew Cask 安装（推荐）
 
 ```bash
-# 1. 添加公开 Tap 并安装（--no-quarantine 避免未公证包首次 Gatekeeper 拦截）
+# 1. 添加公开 Tap 并安装（兼容 Homebrew 7.x，不再使用已移除的 --no-quarantine）
 brew tap jeffincn/claude-policy-radar https://github.com/jeffincn/claude-policy-radar-release.git
-brew install --cask --no-quarantine jeffincn/claude-policy-radar/claude-policy-radar
+brew install --cask jeffincn/claude-policy-radar/claude-policy-radar
 
-# 2. 注册到 Launchpad / Spotlight 并启动（不重置 Launchpad 布局）
+# 2. 清理未公证包的 Gatekeeper 隔离属性、注册到 Launchpad / Spotlight 并启动（不重置 Launchpad 布局）
+xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/Claude Policy Radar.app"
 open -a "/Applications/Claude Policy Radar.app"
 ```
@@ -61,8 +63,9 @@ python3 "/Applications/Claude Policy Radar.app/Contents/Resources/mcp/install-ag
 ## 三、升级与卸载 / Upgrade & Uninstall
 
 ```bash
-# 升级到最新版本
+# 升级到最新版本并清理隔离属性
 brew upgrade --cask jeffincn/claude-policy-radar/claude-policy-radar
+xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
 
 # 仅卸载应用（保留 ~/.config/claude-policy-radar 配置）
 brew uninstall --cask claude-policy-radar
@@ -75,7 +78,7 @@ brew uninstall --cask --zap claude-policy-radar
 
 ## 四、Gatekeeper 隔离与本机持久签名
 
-当前公开包未经 Apple Developer 公证。如果安装时漏加 `--no-quarantine` 且 macOS 提示“无法验证开发者 / 已损坏”，执行一次清除隔离属性即可：
+当前公开包未经 Apple Developer 公证，且 Homebrew 7.x 已移除 `--no-quarantine` 选项。每次首次安装或 `brew upgrade` 后，如 macOS 提示“无法验证开发者 / 已损坏”，执行一次清除隔离属性即可：
 
 ```bash
 xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
@@ -85,7 +88,8 @@ xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jeffincn/claude-policy-radar-release/main/scripts/setup-local-signing.sh | bash
-brew reinstall --cask --no-quarantine jeffincn/claude-policy-radar/claude-policy-radar
+brew reinstall --cask jeffincn/claude-policy-radar/claude-policy-radar
+xattr -dr com.apple.quarantine "/Applications/Claude Policy Radar.app"
 ```
 
 Cask 的 `postflight` 会在每次安装或升级时自动检测 `"ClaudePolicyRadar Local Signing"` 并自动重签 `/Applications/Claude Policy Radar.app`。
