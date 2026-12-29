@@ -140,11 +140,11 @@ The public release & Homebrew Tap repository is `https://github.com/jeffincn/cla
   - **Clash Verge / Rev**: `~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev/profiles.yaml` and `profiles/*.yaml`.
   - **Clash / Mihomo / ClashX**: `~/.config/clash/*.yaml`, `~/.config/mihomo/*.yaml`, `~/Library/Application Support/ClashX/*.yaml`.
 - **In UI**: Open `VPN 控制台` → `订阅管理` → click `导入 Karing/Clash` (first empty launch also auto-discovers and imports enabled subscriptions).
-- **Via MCP** (`exit-guard-radar` v1.10.0+):
-  1. Inspect current subscriptions & duplicate-tag health: `vpn_manage_subscriptions(action="list")` (verify `duplicate_tag_count == 0`).
+- **Via MCP** (`exit-guard-radar` v1.11.0+):
+  1. Inspect current subscriptions, `tailscale_endpoint_details`, & duplicate-tag health: `vpn_manage_subscriptions(action="list")` (verify `duplicate_tag_count == 0`).
   2. Scan local clients: `vpn_manage_subscriptions(action="discover_local")`.
   3. Preview before importing: `vpn_manage_subscriptions(action="import_local", dry_run=true)`, then after user approval run `dry_run=false`.
-  4. Safe deletion: `vpn_manage_subscriptions(action="delete", subscription_id="...", dry_run=true)` first; deleting removes associated nodes, prunes dangling unlocked selections, and preserves locked AI services.
+  4. Toggle/remove Tailscale endpoints or delete subscriptions safely: `vpn_manage_subscriptions(action="toggle_endpoint"|"delete_endpoint"|"delete", ..., dry_run=true)` first; deleting removes associated nodes/endpoints, prunes dangling unlocked selections, and preserves locked AI services.
 
 ### 4.3 One-Click Global System TUN Mode & Karing Coexistence Rules
 - **Accurate Karing TUN conflict rule**:
@@ -191,7 +191,7 @@ Run these read-only checks after installation and report results clearly:
    python3 ~/Workspace/vps-gateway-stack/deploy/mcp/exit_guard_mcp.py --vpn-subscriptions
    ```
 3. **Confirm key invariants**:
-   - `capabilities.server_version >= 1.10.0`
+   - `capabilities.server_version >= 1.11.0`
    - `vpn-subscriptions.listed.duplicate_tag_count == 0`
    - `vpn-status.karing_coexistence.karing_tun_connected` matches `scutil --nc list`
    - Zero raw tokens, secrets, or unmasked server IPs in output.

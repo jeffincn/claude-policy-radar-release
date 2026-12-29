@@ -1,9 +1,9 @@
 cask "claude-policy-radar" do
-  version "2.1.2"
-  sha256 "97aebe97a33e5000a0d6f60bbd9149b9f0474ed4d538131aa4478723c264a2b4"
+  version "2.1.3"
+  sha256 "465d0663116e0890ddde2033852a0b22ec7c552294f5e0ec4845e75329bbab35"
 
   # Public distribution & GitHub Releases repository:
-  #   APP_VERSION=2.1.2 ./scripts/package-cask.sh --update-cask --bundle-singbox
+  #   APP_VERSION=2.1.3 ./scripts/package-cask.sh --update-cask --bundle-singbox
   url "https://github.com/jeffincn/claude-policy-radar-release/releases/download/v#{version}/ClaudePolicyRadar-#{version}-macos.zip"
   name "Claude Policy Radar"
   desc "Menu bar standalone sing-box VPN, AI Exit-Guard & traffic radar"
