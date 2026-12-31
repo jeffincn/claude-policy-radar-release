@@ -1,6 +1,6 @@
 cask "claude-policy-radar" do
-  version "2.1.3"
-  sha256 "465d0663116e0890ddde2033852a0b22ec7c552294f5e0ec4845e75329bbab35"
+  version "2.1.6"
+  sha256 "1c5c9bc5fe6b2f32a495a15b10e7e4b18ef598d04547cd1ed24ea5c6a8005c1c"
 
   # Public distribution & GitHub Releases repository:
   #   APP_VERSION=2.1.3 ./scripts/package-cask.sh --update-cask --bundle-singbox
